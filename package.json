@@ -1,0 +1,14 @@
+{
+  "name": "scout",
+  "private": true,
+  "scripts": {
+    "dev:server": "pnpm --filter scout-server dev",
+    "dev:ui": "pnpm --filter scout-ui dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "eslint packages/**/src/**/*.ts"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.9.0"
+  }
+}
