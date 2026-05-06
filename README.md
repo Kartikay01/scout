@@ -1,18 +1,18 @@
 # Scout
 
-Scout is a miniature agentic file assistant. It runs a tool-calling loop against the Anthropic API to answer questions about and manipulate files in a local directory. It consists of three components: a CLI agent, a backend server for session persistence and usage metering, and a minimal web dashboard.
+Scout is a miniature agentic copilot. It consists of three components: a CLI agent, a backend server for session persistence and usage metering, and a minimal web dashboard.
 
 ## Architecture
 
 ```mermaid
 graph TD
-    CLI["scout-cli\nTypeScript CLI"]
-    SERVER["scout-server\nExpress + SQLite"]
-    UI["scout-ui\nReact SPA"]
-    CLAUDE["Claude API\nclaude-sonnet-4-20250514"]
-    LOCALDB["SQLite\n~/.scout/sessions.db"]
-    SERVERDB["SQLite\nscout-server.db"]
-    FS["Local filesystem\n(sandboxed to workDir)"]
+    CLI["scout-cli - TypeScript CLI"]
+    SERVER["scout-server-Express + SQLite"]
+    UI["scout-ui-React SPA"]
+    CLAUDE["OpenAI API"]
+    LOCALDB["SQLite-~/.scout/sessions.db"]
+    SERVERDB["SQLite-scout-server.db"]
+    FS["Local filesystem-(sandboxed to workDir)"]
 
     CLI -->|"stream (HTTPS)"| CLAUDE
     CLI -->|"sync events (REST)"| SERVER
@@ -27,12 +27,12 @@ graph TD
 ### Prerequisites
 - Node.js 18+
 - pnpm (`npm i -g pnpm`)
-- ripgrep — optional but recommended (`brew install ripgrep` on macOS)
+- ripgrep (optional, for faster file search) (`brew install ripgrep` on macOS)
 
 ### Install
 
 ```bash
-git clone <repo>
+git clone https://github.com/Kartikay01/scout.git
 cd scout
 pnpm install
 ```
@@ -68,16 +68,16 @@ cd packages/scout-cli
 pnpm build
 npm link
 
-export ANTHROPIC_API_KEY=sk-ant-...
+export OPENAI_API_KEY=sk-...
 
 # one-shot
-scout "list the files in the current directory"
+scout "hello, what's the latest 1-liner development in robotics development?"
 
 # interactive
 scout chat
 ```
 
-### Connect the CLI to the server (optional)
+### Connect the CLI to the server (for tracking usage)
 
 Register via the UI, then grab a token:
 
@@ -97,9 +97,8 @@ Sessions will now sync to the server and appear in the dashboard.
 
 The following were intentionally not built. Each is documented in DECISIONS.md.
 
-- **run_command is disabled.** Arbitrary shell execution is a prompt injection vector. The tool definition exists and is sent to the model, but the executor always refuses. An allowlist + confirmation model is the planned v2 approach.
-- **No multi-user isolation beyond JWT.** Auth is present and functional. RBAC, SSO, and per-organisation tenancy are not built.
-- **No binary distribution.** The CLI is installed via `npm link`. A proper distribution (Homebrew, npm publish, standalone binary via `pkg`) is out of scope.
-- **No multi-region or containerised deployment.** A single Node process with SQLite is the deployment target. The architecture supports a PostgreSQL migration when horizontal scaling is needed.
-- **No multiple LLM providers.** Only `claude-sonnet-4-20250514` is supported.
-- **scout-ui is intentionally minimal.** It is a usage view, not a session browser. No session detail, no replay, no live tail.
+- **No multi-user isolation beyond JWT.** Auth is present and functional.
+- **No binary distribution.** The CLI is installed via `npm link`.
+- **No multi-region or containerised deployment.** A single Node process with SQLite is the deployment target.
+- **No multiple LLM providers.**
+- **scout-ui is intentionally minimal.** It is a usage view, not a session browser.
