@@ -50,7 +50,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // ─── In-memory rate limiter (100 req/min per IP) ─────────────────────────────
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT = 10000; //will modify this later to 100, set to 10k for testing purposes
+const RATE_LIMIT = 100; //set to 10k for testing purposes
 const RATE_WINDOW_MS = 60_000;
 
 app.use((req: Request, res: Response, next: NextFunction) => {
